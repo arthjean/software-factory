@@ -24,9 +24,9 @@ The feature branch is the one named on the `Branch:` line of `tasks.md`; create 
 
 When an edge case forces a departure from the plan, take the conservative option, log it in Notes, and keep going. When the work contradicts the brief itself, stop that task and ask.
 
-## Parallel work
+## Workers
 
-Run independent tasks in parallel when the harness allows it: one isolated worktree per task, through subagents, a workflow, or Paneflow panes (`paneflow-conductor`). Brief each worker with the brief's path, its task text, the rules files, and the verify command, without the conversation. Check each worker's proof before setting its task to `to review`, then remove its worktree and keep its branch.
+Every task gets its own worker: a fresh agent in its own worktree, through subagents, a workflow, or Paneflow panes (`paneflow-conductor`). A task that waits on another gets one too, so no task inherits the context of the tasks before it. Start independent tasks together. Brief each worker with steps 2 to 4 above, the brief's path, its task text, the rules files, the verify command, and the branch to start from, without the conversation. You keep the selection, `tasks.md`, and the check of each worker's proof before setting its task to `to review`; then remove its worktree and keep its branch.
 
 ## Blocked
 
