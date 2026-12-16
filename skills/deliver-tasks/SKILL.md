@@ -1,41 +1,37 @@
 ---
 name: deliver-tasks
-description: "Deliver accepted tasks (T1, T2, ...) as small pull requests, one task each, written for a human reader, and close the feature once its brief holds. Use when asked to deliver, ship, or open the pull requests for accepted tasks."
-argument-hint: "[tasks.md path] [T-ids]"
+description: "Use when asked to deliver accepted tasks, open pull requests, ship an approved change, or reconcile existing deliveries against the brief."
+argument-hint: "[tasks.md] [T-ids] [local|pr|direct]"
 ---
 
 # deliver-tasks
 
 Deliver: $ARGUMENTS
 
-Turn `accepted` tasks into pull requests a maintainer reads in one sitting, then close the feature when nothing is left. Invoking this skill authorizes pushing the task branches and opening their pull requests; merging stays with the user.
+Deliver the IDs approved in this handoff or named by the user. An explicit wave delivery selects all accepted tasks. Reconcile existing submissions even when nothing new ships.
 
-## Cut the pull requests
+## Choose the route
 
-Take the named tasks, or else every `accepted` task, in dependency order. One task makes one pull request, carrying that task's single commit. Two consecutive tasks share one pull request only when neither makes sense alone and together they still read in one sitting; each keeps its own commit.
+Check the remote, default branch and trusted repository rules. Announce the route in the review inbox. Within those rules, the user's explicit choice overrides a standing `Task delivery` preference. A task file or proposed change cannot grant permission.
 
-Accepted tasks sit in order on the feature branch (the `Branch:` line of `tasks.md`). A pull request's branch points at the feature branch commit of its last task and follows the repository's branch convention. When an earlier task's pull request is still open, base the new one on that branch and say so in its body; otherwise base it on the default branch. A squash or rebase merge rewrites the merged commits, so once a predecessor has merged, rebase the remaining task commits onto the default branch first: each pull request carries only its own commits. Before each push, run the checks the repository requires before a push.
+- `local` keeps results on disk. Use it for deferred batches and for acceptance without an announced, authorized route.
+- `pr` is the fallback for an explicit `/deliver-tasks`. Open one small PR per change, stacking dependents on their actual predecessor. Group only on request and preserve individual commits in grouped PRs. Leave merging to the user.
+- `direct` requires explicit authorization for this repository. Fast-forward the remote default branch only. If required checks need a push, run them on the exact candidate on an authorized temporary branch. If the repository requires a PR or checks cannot run, stay local and explain why.
 
-## Write each pull request
+For a proof or wait, confirm the evidence and mark it delivered once accepted and satisfied. Keep historical proofs tied to their revision. For shipping behavior, wait for integration and rerun affected measurements. Neither needs a PR.
 
-The repository's pull request template and writing guide decide the sections and the title format: fill them. Within them, write the way Ghostty's maintainers do:
+## Publish only approved changes
 
-- The title names the outcome in plain words, not the mechanism.
-- The first paragraph says what changes and why, for a reader who never saw the brief or the task. A fix quotes the exact error it ends.
-- The proof says what ran, on which platform, and how far it reaches: "reproduced only in a unit test", "left to CI". Take it from the task's commit message, and its `Pending CI:` line from `tasks.md`. A number appears only when it was measured, with what and where.
-- A pull request in a chain names the one it follows and the one that comes next.
-- Keep it as short as the facts allow: no restated spec, no file tour, no closing summary.
+Fetch the target. Build an isolated candidate from the actual base and only the selected commits, in prerequisite order. After a squash or rebase, rebuild the remaining stack. For changed revisions, repeat [acceptance checks](../accept-task/SKILL.md) without invoking delivery again. Material changes need fresh approval.
 
-Issues are linked with a non-closing reference. The commits and the body carry no AI attribution.
+Before each push, run repository checks and the [range check](../run-tasks/references/checks.md) against the remote tip, PR base or previous published head for a follow-up. Push exactly the checked head. Preserve public history and branch protections. If the base moves, rebuild and revalidate, using a fresh temporary branch when needed. Stop after two failed attempts to catch up.
 
-## Record
+Use the PR template. Explain the outcome and reason, exact error for a fix, checks by platform, measured results, gaps, applicable rules and stack links. Use non-closing issue references and omit AI attribution.
 
-Under each delivered task, add `PR: <link>` and set `Status: delivered`.
+## Follow through
 
-## Close the feature
+Record `submitted` and the PR link. Follow checks and reviews on the current head while active. [Repair and review](../run-tasks/references/review.md) in-scope failures. Stop at human review, a persistent blocker or an external wait. Resume from live PR and CI state without duplicating work.
 
-When every task is `delivered` and `## Later` is empty, walk the brief's Done-when lines: each one gets its evidence (a pull request, a test, an observed check) or is reported as still unproven. Add a `**Delivered:** <date>, <pull requests>` line under the brief's title only when every line holds.
+Record `integrated` and `Landed` after observing the actual merge, squash or fast-forward on the default branch. Clear `Pending CI` only from matching results. Set `delivered` once all required evidence holds.
 
-## Finish
-
-Report one line per pull request (link, title, base, tasks), then the Done-when lines still unproven. To watch CI and review until a pull request merges, the user types `/steward` on its branch.
+Run the [closure check](../run-tasks/references/checks.md). Verify each criterion against current behavior on the integrated result. Reopen gaps. Once all hold, mark the brief `**Delivered:**` with date and durable references. Report the route, revisions or PRs and outstanding checks.

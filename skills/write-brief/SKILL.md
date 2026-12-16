@@ -1,6 +1,6 @@
 ---
 name: write-brief
-description: "Interview the user and write a one-page feature brief: why, outcome, done-when, non-goals, decisions, references, unknowns. Use when asked to brief, scope, or spec out a feature before planning it."
+description: "Use when asked to scope a feature, write a brief, or clarify requirements before planning. Interview the user and capture decisions and observable outcomes."
 argument-hint: "[feature]"
 ---
 
@@ -16,6 +16,8 @@ Write `tasks/<feature>/brief.md`: one page a person reads in two minutes, holdin
 2. Run a blind-spot pass: list each assumption you would otherwise make silently. Look hardest at requirements that feel too obvious to write down, user-facing behavior, data and interface changes, platforms, and failure modes. Show the user the list before the first question, so they can add to it.
 3. Interview the user one question at a time, most consequential first, through the whole list: the architecture, what the user sees, defaults, and how it fails. Give your recommended answer with each question, and settle an assumption from cited evidence instead of asking only when the evidence leaves no real choice. When the list is done, ask what it still misses. When the user cannot be asked (an unattended run), decide from the evidence and mark the decision `(assumed)`.
 
+When the user needs to see alternatives to decide, explore a disposable prototype before settling that choice. Flag unresolved product or architecture decisions that would change the outcome. An assumption never grants permission to publish or make an irreversible change.
+
 The step is done when every assumption is answered by the user, decided from cited evidence, or listed under Unknowns, or when the user ends the interview.
 
 ## Write
@@ -26,14 +28,15 @@ The step is done when every assumption is answered by the user, decided from cit
 **Why:** the problem, who has it, and the evidence.
 **Outcome:** what the user sees once it ships.
 **Done when:**
-- 2 to 5 facts observable from the user's seat: a command, a click, a file on disk
+- C1 The user can ...
+- C2 The command returns ...
 **Not now:** what a reader would otherwise assume is in scope.
 **Decided:** each choice already made, with its reason.
 **References:** code paths, upstream sources, mockups, prior art.
 **Unknowns:** each open question, and who or what settles it.
 ```
 
-Every line reads plainly to someone who never saw the conversation. A number comes from evidence or the user. The plan, the tests, and the file list belong to the implementing agent, so the brief carries outcomes only.
+Give each of the 2 to 5 observable outcomes a stable ID (C1, C2, ...), one bullet per outcome. Keep optional work under **Not now**. Every line reads plainly to someone who never saw the conversation. A number comes from evidence or the user. The plan, the tests, and the file list belong to the implementing agent, so the brief carries outcomes only.
 
 A change that reshapes the architecture replaces the **Decided:** line with a `## Decisions` section: each decision with the options considered, the choice, and the evidence behind it.
 

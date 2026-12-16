@@ -1,6 +1,6 @@
 ---
 name: run-tasks
-description: "Implement tasks from a tasks.md by id (T1, T2, ...) until each is verified, committed on its own branch, and waiting for review. Use when asked to run or work through tasks of a tasks.md."
+description: "Use when asked to run tasks.md or work through specific task IDs (T1, T2). Verify, review and repair each result before human acceptance."
 argument-hint: "[tasks.md path] [T-ids]"
 ---
 
@@ -8,32 +8,31 @@ argument-hint: "[tasks.md path] [T-ids]"
 
 Run: $ARGUMENTS
 
-Take the named tasks, or else every `todo` task whose dependencies are at least `to review`; after each task, select again, so tasks unblocked mid-run join it. Dependents of a `blocked` task stay `todo`. Read the brief and the repository's rules (`RULES.md`, `AGENTS.md`, `CLAUDE.md`) before editing. Carry every selected task through in one run, putting progress notes in the same message as the next action.
+Work through the requested IDs or the whole ready wave. Read the brief and repository guidance, including the rules on the trusted base. Use [the shared checks](references/checks.md) on entry, after dependency changes and before reporting. Keep all work local and leave acceptance and publication to the user.
 
-## Branches and the task file
+## Keep the run moving
 
-The feature branch is the one named on the `Branch:` line of `tasks.md`; create it from the default branch when it does not exist yet. A task's branch starts from the feature branch, or from the branches of the tasks it depends on. You alone edit `tasks.md`, in the main checkout, and it never enters a task commit.
+- Start `todo` tasks once every dependency is `to review` or further along. Recheck readiness after each result. A named ID still needs its prerequisites. A pending external condition blocks only work that actually needs it.
+- Coordinate from the main checkout. Only the coordinator writes `tasks.md`. Set `running` before work. On resumption, check existing branches and workers first to avoid duplicate work.
+- Start the feature branch from the default branch if needed. Give each task a fresh worker, even after a closely related task. Pass only the brief, task, prerequisites, base, rules and checks. Resume a worker only for the same task. Inspect its result yourself.
+- Give each change its own worktree based on just its prerequisites. Record newly discovered dependencies. A proof needs a clean checkout of its target. A wait only needs access to its source.
+- Run independent work together within available capacity. Serialize overlapping edits and heavy builds when they compete for disk or memory. Keep benchmarks on a quiet machine. Record interference that limits the result.
+- Retry safe commands, repair failures and take conservative, reversible decisions within the brief without asking. Queue questions for the end. If a necessary choice contradicts the brief, requires new authority, credentials or a human-only action, mark just that task `blocked` and continue. Ask immediately only when no useful work can proceed and the answer is necessary. Respect prior denials.
 
-## Each task
+## Produce the result
 
-1. Set `Status: running`, so anyone reading the file sees where the run stands.
-2. Implement until its Done-when holds from a real entry point and every item under its `Review findings:` is resolved. New behavior is wired into a real execution path in the same task: a symbol nothing calls is unfinished work, and a replaced path is removed.
-3. Verify with the repository's own definition of verified: its verify skill or the gate commands its guidance names, covering what changed. A bug fix carries a test that fails before the fix and passes after, reading the value where the user sees it. Proof that only CI on a pushed commit can give is recorded as pending and does not hold the task back.
-4. Commit the task as one commit on its own local branch, in the repository's commit convention. The commit message carries the task's notes: what changed and why in one or two lines, the proof (entry point, command, result), and every deviation from the task text with its reason. A rerun after review findings amends the commit and rewrites its message.
-5. Set `Status: to review`, and under the task write `Task branch: <branch>` and, when CI still owes a proof, `Pending CI: <what>`. `tasks.md` holds the state; the notes live in the commit.
+**Change.** Wire behavior into a real entry point, remove replaced paths and use the repo's checks. For a bug, reproduce the failure first and show the fix at the consumer. Preserve existing checks unless intended behavior changes. Review any change to a check against the trusted version. Commit one task per local branch.
 
-When an edge case forces a departure from the plan, take the conservative option, record it as a deviation in the commit message, and keep going. When the work contradicts the brief itself, stop that task and ask.
+**Proof.** Run the experiment against an identified clean revision. Save the evidence in an empty local commit on a separate proof branch based on that revision. Keep it out of the shipping history. If the repository requires a different evidence location, follow its rule and reference that record. Split any fix into a separate change. A measurement that requires a merged change must wait for integration without holding up acceptance of its prerequisite.
 
-## Workers
+**Wait.** Check the named condition without acting for the user. If absent, mark it blocked and move on. When observed, link the evidence. No synthetic change, commit or PR. Recheck the condition before acceptance.
 
-Every task gets its own worker: a fresh agent in its own worktree, through subagents, a workflow, or Paneflow panes (`paneflow-conductor`). A task that waits on another gets one too, so no task inherits the context of the tasks before it. Start independent tasks together. Brief each worker with steps 2 to 4 above, the brief's path, its task text, the rules files, the verify command, and the branch to start from, without the conversation. You keep the selection, `tasks.md`, and the check of each worker's proof before setting its task to `to review`; then remove its worktree and keep its branch.
+For a change or proof, put the reason, tested revision or tree, entry point, commands, platform, results, material deviations and open limits in the commit body. Include raw measurements or a durable reference when required. Keep secrets and private logs out. Record CI-only obligations as `Pending CI`. They may wait for publication. A local failure cannot be deferred to CI.
 
-## Blocked
+## Review and repair
 
-Set `Status: blocked` and write `Blocked: <reason>` under the task when the same cause survives two distinct repairs, or when the task needs a decision, a credential, or proof only a human can give. Then continue with the other tasks.
+Before `to review`, run [independent review and repair](references/review.md). Use the same loop when called from acceptance or delivery. Recheck dependent work after a prerequisite changes, including measurements. Keep the task branch when removing a clean worker checkout.
 
-## Finish
+## Inbox
 
-Report the review inbox, leading with blocked tasks and decisions waiting on the user. Then one line per task now `to review`: id, title, review level, branch, and what changed. The next step is `accept-task T<n>`.
-
-Every commit stays local: `deliver-tasks` pushes and opens the pull requests, and destructive external actions wait for the user. Tests change only to match new intended behavior, and a check is never edited to make the change pass it.
+Finish the wave before asking for decisions. Lead with blockers. For each ready task, give its ID, short title, review level and a diff or evidence pointer. In two to four short sentences say what changed, what was proved and any consequential choice or uncertainty. Ask only a real outstanding question. Keep logs in Git. State which delivery mode acceptance will trigger. The user can accept IDs or explain their approach in their own words.

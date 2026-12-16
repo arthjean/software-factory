@@ -1,6 +1,6 @@
 ---
 name: plan-tasks
-description: "Split a feature brief into the next wave of numbered tasks (T1, T2, ...), each one reviewable commit written for a human reader. Use when asked to plan, break down, or decompose a brief or feature into tasks."
+description: "Use when asked to break a brief into numbered tasks, plan the next wave, or extend an existing tasks.md."
 argument-hint: "[brief path or feature]"
 ---
 
@@ -8,44 +8,40 @@ argument-hint: "[brief path or feature]"
 
 Plan: $ARGUMENTS
 
-Read `tasks/<feature>/brief.md` and the code it touches, then write or extend `tasks/<feature>/tasks.md`. Without a brief, ask whether to run `write-brief` first.
+Read the brief, the repository's rules, and the relevant code. Without a brief, offer `write-brief`. Write or extend `tasks/<feature>/tasks.md`. Keep IDs stable across waves.
 
 ## Shape the wave
 
-- A task is one coherent change a person reviews in one sitting. Work that needs more becomes two tasks.
-- Plan only the next wave: the tasks whose shape the code shows today. Later work gets one line each under `## Later`, detailed when its wave comes, because a plan written too far ahead goes stale. Each new wave turns the `## Later` lines it covers into tasks and deletes the ones the work made moot.
-- Order the wave so the tasks most likely to be overturned land first: data model, interfaces, user-facing behavior. Mechanical work comes last.
-- Keep dependencies honest: a task depends only on what it truly needs, so independent tasks can run in parallel.
+Plan only what the current code makes clear. Lead with the choices most likely to change (data, interfaces, user experience). Give each task one coherent result a person can review in one sitting. Name only true prerequisites, including any external decision that must come first. Leave implementation details to the worker.
 
-The wave is done when every Done-when line of the brief is covered by a task in this wave or a line under `## Later`.
+- `change` produces one atomic code change and its tests.
+- `proof` establishes a fact, such as a seven-day trial. Specify whether the target is a fixed historical revision or the final integrated result. It needs evidence even when there is no code diff.
+- `wait` tracks an external event or decision. Name who can settle it and how to observe it. Keep optional work outside the required graph.
 
-## Write
+Use `read` for human review by default. Use `trust (reason)` only for a named, independent oracle that covers the outcome. Both require the user's acceptance. Cite applicable rule IDs when the repo asks for them.
 
-A new `tasks.md` starts with:
-
-```markdown
-# Tasks: <feature>
-
-Brief: [brief.md](brief.md) · Branch: <feature branch> · Status: todo → running → to review → accepted → delivered, or blocked
-```
-
-The branch is where accepted tasks land; pick a name that follows the repository's branch convention.
-
-Each task:
+## File format
 
 ```markdown
-## T3 · <imperative title>
+# Tasks: Session recovery
+
+Brief: [brief.md](brief.md)
+Branch: feature/recovery
+
+## T1 · Restore a disconnected session
 Status: todo
-<Two to four sentences: what changes and why, plain enough for a reader who knows the product but not this code.>
-Done when: <one to three facts observable from a real entry point>
-Depends on: T1 | none
-Review: read | trust (<why>)
+Kind: change
+A reconnect should reuse the running shell so the user keeps their work.
+Done when: Reconnecting restores the previous prompt and process ID.
+Covers: C1
+Depends on: none
+Review: read
+
+## Later
+
+- C2, C3 | Check recovery across an upgrade and a server restart.
 ```
 
-- `Review: read` is the default: the user reads the whole diff. `Review: trust` fits only work an oracle checks, such as a reference implementation the code must match, a differential test against the old behavior, or a test suite that fully specifies it. Name the oracle.
-- The task states the outcome and its proof; the implementing agent chooses the files, the steps, and the tests.
-- Numbers continue across waves and never change once written, so `T5` always means the same task.
+Use comma-separated IDs in `Depends on` and `Covers`. Every required C-ID in the brief must map to a task or a `Later` item. Check that the **whole** outcome is covered, including trial duration, platforms, and failure cases. Turn deferred items into tasks as the wave advances. Keep optional ideas in the brief's exclusions.
 
-## Finish
-
-Show the wave as a table (id, title, depends on, review), then the `## Later` lines. The next step is `run-tasks`.
+For existing plans, follow [the compatibility instructions](../run-tasks/references/checks.md) before changing any historical record. Run the [plan check](../run-tasks/references/checks.md) and fix omissions. Show a short table of IDs, titles, dependencies and review levels, then what remains. The next step is `run-tasks`.
