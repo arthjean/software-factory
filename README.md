@@ -15,7 +15,7 @@ bunx skills add arthjean/software-factory
 Update every installed skill to its latest version:
 
 ```bash
-bunx skills update
+bunx skills update -g
 ```
 
 ## From idea to pull request
