@@ -12,6 +12,31 @@ Install from GitHub with the [`skills` CLI](https://github.com/vercel-labs/skill
 bunx skills add arthjean/skills
 ```
 
+## From idea to pull request
+
+Five skills take a feature from an idea to small pull requests. You stay in the loop at two points: when the brief is written, and when you accept each task.
+
+| Command | What it does |
+|---|---|
+| `/write-brief <feature>` | Asks you the questions that matter, one at a time, then writes a one-page brief: why, outcome, what done means, what is out of scope. |
+| `/plan-tasks <brief>` | Splits the brief into the next wave of tasks, `T1`, `T2`, and so on, each small enough to review in one sitting. |
+| `/run-tasks <tasks.md> [T1 ...]` | Implements and verifies each task, commits it on its own branch, and lists what is ready for you to review. |
+| `/accept-task T1` | After you have read the task's diff, a fresh agent reviews it again, then the task lands or comes back with what blocks it. |
+| `/deliver-tasks <tasks.md>` | Opens one pull request per accepted task, written for a human reader, and closes the feature once the brief holds. |
+
+A typical feature:
+
+```text
+/write-brief scroll panes smoothly
+/plan-tasks tasks/smooth-scrolling/brief.md
+/run-tasks tasks/smooth-scrolling/tasks.md
+# read the diff of T1
+/accept-task T1
+/deliver-tasks tasks/smooth-scrolling/tasks.md
+```
+
+Run `/run-tasks` and `/accept-task` again until every task is accepted, and `/plan-tasks` again when the next wave is due. Both files live in `tasks/<feature>/`; rules that apply to every change stay in the repository's `RULES.md`, `AGENTS.md`, or `CLAUDE.md`.
+
 ## Third-party skills
 
 Arthur also uses these collections alongside his own.
