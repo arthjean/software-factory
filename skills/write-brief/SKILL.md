@@ -1,0 +1,42 @@
+---
+name: write-brief
+description: "Interview the user and write a one-page feature brief: why, outcome, done-when, non-goals, decisions, references, unknowns. Use when asked to brief, scope, or spec out a feature before planning it."
+argument-hint: "[feature]"
+---
+
+# write-brief
+
+Brief: $ARGUMENTS
+
+Write `tasks/<feature>/brief.md`: one page a person reads in two minutes, holding the intent the code cannot show. The brief says what must be true and why; `plan-tasks` turns it into work later, against the code as it stands then. Rules that outlive the feature live in the repository's `RULES.md`, `AGENTS.md`, or `CLAUDE.md`, and the brief points at them rather than restating them.
+
+## Find the unknowns
+
+1. Read what the feature touches: the code, the repository's rules, and every reference the user named. When comparable source code exists (an upstream project, a sibling feature already built), it is the strongest reference: name it.
+2. Run a blind-spot pass: list each assumption you would otherwise make silently. Look hardest at requirements that feel too obvious to write down, user-facing behavior, data and interface changes, platforms, and failure modes.
+3. Interview the user one question at a time, most consequential first, keeping only the questions whose answer changes the architecture or what the user sees. Give your recommended answer with each question. When the user cannot be asked (an unattended run), decide from the evidence and mark the decision `(assumed)`.
+
+The step is done when every assumption is answered by the user, decided from cited evidence, or listed under Unknowns.
+
+## Write
+
+```markdown
+# Brief: <feature>
+
+**Why:** the problem, who has it, and the evidence.
+**Outcome:** what the user sees once it ships.
+**Done when:**
+- 2 to 5 facts observable from the user's seat: a command, a click, a file on disk
+**Not now:** what a reader would otherwise assume is in scope.
+**Decided:** each choice already made, with its reason.
+**References:** code paths, upstream sources, mockups, prior art.
+**Unknowns:** each open question, and who or what settles it.
+```
+
+Every line reads plainly to someone who never saw the conversation. A number comes from evidence or the user. The plan, the tests, and the file list belong to the implementing agent, so the brief carries outcomes only.
+
+A change that reshapes the architecture replaces the **Decided:** line with a `## Decisions` section: each decision with the options considered, the choice, and the evidence behind it.
+
+## Finish
+
+Report the brief's path, leading with the decisions most likely to be overturned and the open Unknowns. The next step is `plan-tasks`.
