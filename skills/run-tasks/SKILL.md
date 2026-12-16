@@ -18,11 +18,11 @@ The feature branch is the one named on the `Branch:` line of `tasks.md`; create 
 
 1. Set `Status: running`, so anyone reading the file sees where the run stands.
 2. Implement until its Done-when holds from a real entry point and every item under its `Review findings:` is resolved. New behavior is wired into a real execution path in the same task: a symbol nothing calls is unfinished work, and a replaced path is removed.
-3. Verify with the repository's own definition of verified: its verify skill or the gate commands its guidance names, covering what changed. A bug fix carries a test that fails before the fix and passes after, reading the value where the user sees it. Proof that only CI on a pushed commit can give is listed as pending in Notes and does not hold the task back.
-4. Commit the task as one commit on its own local branch; a rerun after review findings amends that commit.
-5. Set `Status: to review` and write the task's `Notes:` block, replacing any earlier one: what changed in one or two lines, the proof (entry point, command, result), pending CI proof, the branch, and every deviation from the task text with its reason.
+3. Verify with the repository's own definition of verified: its verify skill or the gate commands its guidance names, covering what changed. A bug fix carries a test that fails before the fix and passes after, reading the value where the user sees it. Proof that only CI on a pushed commit can give is recorded as pending and does not hold the task back.
+4. Commit the task as one commit on its own local branch, in the repository's commit convention. The commit message carries the task's notes: what changed and why in one or two lines, the proof (entry point, command, result), and every deviation from the task text with its reason. A rerun after review findings amends the commit and rewrites its message.
+5. Set `Status: to review`, and under the task write `Task branch: <branch>` and, when CI still owes a proof, `Pending CI: <what>`. `tasks.md` holds the state; the notes live in the commit.
 
-When an edge case forces a departure from the plan, take the conservative option, log it in Notes, and keep going. When the work contradicts the brief itself, stop that task and ask.
+When an edge case forces a departure from the plan, take the conservative option, record it as a deviation in the commit message, and keep going. When the work contradicts the brief itself, stop that task and ask.
 
 ## Workers
 
@@ -30,7 +30,7 @@ Every task gets its own worker: a fresh agent in its own worktree, through subag
 
 ## Blocked
 
-Set `Status: blocked` with the reason when the same cause survives two distinct repairs, or when the task needs a decision, a credential, or proof only a human can give. Then continue with the other tasks.
+Set `Status: blocked` and write `Blocked: <reason>` under the task when the same cause survives two distinct repairs, or when the task needs a decision, a credential, or proof only a human can give. Then continue with the other tasks.
 
 ## Finish
 

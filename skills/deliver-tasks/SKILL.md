@@ -22,7 +22,7 @@ The repository's pull request template and writing guide decide the sections and
 
 - The title names the outcome in plain words, not the mechanism.
 - The first paragraph says what changes and why, for a reader who never saw the brief or the task. A fix quotes the exact error it ends.
-- The proof says what ran, on which platform, and how far it reaches: "reproduced only in a unit test", "left to CI". Take it from the task's Notes, pending CI proof included. A number appears only when it was measured, with what and where.
+- The proof says what ran, on which platform, and how far it reaches: "reproduced only in a unit test", "left to CI". Take it from the task's commit message, and its `Pending CI:` line from `tasks.md`. A number appears only when it was measured, with what and where.
 - A pull request in a chain names the one it follows and the one that comes next.
 - Keep it as short as the facts allow: no restated spec, no file tour, no closing summary.
 
