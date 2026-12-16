@@ -13,10 +13,10 @@ Write `tasks/<feature>/brief.md`: one page a person reads in two minutes, holdin
 ## Find the unknowns
 
 1. Read what the feature touches: the code, the repository's rules, and every reference the user named. When comparable source code exists (an upstream project, a sibling feature already built), it is the strongest reference: name it.
-2. Run a blind-spot pass: list each assumption you would otherwise make silently. Look hardest at requirements that feel too obvious to write down, user-facing behavior, data and interface changes, platforms, and failure modes.
-3. Interview the user one question at a time, most consequential first, keeping only the questions whose answer changes the architecture or what the user sees. Give your recommended answer with each question. When the user cannot be asked (an unattended run), decide from the evidence and mark the decision `(assumed)`.
+2. Run a blind-spot pass: list each assumption you would otherwise make silently. Look hardest at requirements that feel too obvious to write down, user-facing behavior, data and interface changes, platforms, and failure modes. Show the user the list before the first question, so they can add to it.
+3. Interview the user one question at a time, most consequential first, through the whole list: the architecture, what the user sees, defaults, and how it fails. Give your recommended answer with each question, and settle an assumption from cited evidence instead of asking only when the evidence leaves no real choice. When the list is done, ask what it still misses. When the user cannot be asked (an unattended run), decide from the evidence and mark the decision `(assumed)`.
 
-The step is done when every assumption is answered by the user, decided from cited evidence, or listed under Unknowns.
+The step is done when every assumption is answered by the user, decided from cited evidence, or listed under Unknowns, or when the user ends the interview.
 
 ## Write
 
