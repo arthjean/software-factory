@@ -24,18 +24,57 @@ Five skills take a feature from an idea to small pull requests. You stay in the 
 | `/accept-task T1` | After you have read the task's diff, a fresh agent reviews it again, then the task lands or comes back with what blocks it. |
 | `/deliver-tasks <tasks.md>` | Opens one pull request per accepted task, written for a human reader, and closes the feature once the brief holds. |
 
-A typical feature:
+### Step by step
+
+Everything runs in one session. The example is a feature called `smooth-scrolling`.
+
+**1. Write the brief.**
 
 ```text
 /write-brief scroll panes smoothly
+```
+
+Answer the questions. The agent writes `tasks/smooth-scrolling/brief.md`.
+
+**2. Plan the tasks.**
+
+```text
 /plan-tasks tasks/smooth-scrolling/brief.md
+```
+
+The agent writes `tasks/smooth-scrolling/tasks.md` with the first wave of tasks and what each one depends on.
+
+**3. Run the tasks.**
+
+```text
 /run-tasks tasks/smooth-scrolling/tasks.md
-# read the diff of T1
+```
+
+Always the same command, with no task numbers: the agent takes every task that is ready, runs independent ones in parallel, follows the dependencies, and goes on until nothing else can start. A task that fails its own proof is marked blocked, and the tasks that depend on it wait. It ends with the list of tasks waiting for your review.
+
+**4. Review, then accept.**
+
+Read the diff of a task, then:
+
+```text
 /accept-task T1
+```
+
+A fresh agent reviews it a second time. Nothing blocking: the task lands. A problem: the task goes back to `todo` with the finding written under it, and the next `/run-tasks` fixes it. Do the same for each task waiting for review.
+
+**5. Repeat 3 and 4** until every task of the wave is accepted.
+
+**6. Deliver.**
+
+```text
 /deliver-tasks tasks/smooth-scrolling/tasks.md
 ```
 
-Run `/run-tasks` and `/accept-task` again until every task is accepted, and `/plan-tasks` again when the next wave is due. Both files live in `tasks/<feature>/`; rules that apply to every change stay in the repository's `RULES.md`, `AGENTS.md`, or `CLAUDE.md`.
+The agent opens one small pull request per accepted task. To watch CI and review until a pull request merges, type `/steward` on its branch.
+
+**7. Next wave.** In a new session, run `/plan-tasks` on the same brief, then start again at step 3. When nothing is left, `/deliver-tasks` checks the brief one last time and marks the feature delivered.
+
+The loop is always the same: run, review, accept, deliver. You step in only to review and accept. Rules that apply to every change stay in the repository's `RULES.md`, `AGENTS.md`, or `CLAUDE.md`, not in the brief.
 
 ## Third-party skills
 
