@@ -36,4 +36,4 @@ Set `Status: blocked` with the reason when the same cause survives two distinct 
 
 Report the review inbox, leading with blocked tasks and decisions waiting on the user. Then one line per task now `to review`: id, title, review level, branch, and what changed. The next step is `accept-task T<n>`.
 
-Every commit stays local: pushing, pull requests, and destructive external actions wait for the user. Tests change only to match new intended behavior, and a check is never edited to make the change pass it.
+Every commit stays local: `deliver-tasks` pushes and opens the pull requests, and destructive external actions wait for the user. Tests change only to match new intended behavior, and a check is never edited to make the change pass it.

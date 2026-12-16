@@ -8,7 +8,7 @@ argument-hint: "[T-ids]"
 
 Accept: $ARGUMENTS
 
-The user has read the task's diff at the depth its `Review` field asks for and accepts it. Add the second, independent review, then land the commit or send the task back. With several ids, handle them in dependency order. A task lands only after every task it depends on is `accepted`: name the missing ones and stop there.
+The user has read the task's diff at the depth its `Review` field asks for and accepts it. Add the second, independent review, then land the commit or send the task back. With several ids, handle them in dependency order. A task lands only after every task it depends on is `accepted` or `delivered`: name the missing ones and stop there.
 
 ## Review
 
@@ -24,4 +24,4 @@ The user has read the task's diff at the depth its `Review` field asks for and a
 
 Report one line per task: accepted with its commit, or sent back with its findings. List any CI proof the task's Notes mark as pending, since it is still owed.
 
-Every commit stays local: pushing and pull requests wait for the user.
+Every commit stays local: `deliver-tasks` pushes and opens the pull requests.

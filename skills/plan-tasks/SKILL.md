@@ -26,7 +26,7 @@ A new `tasks.md` starts with:
 ```markdown
 # Tasks: <feature>
 
-Brief: [brief.md](brief.md) · Branch: <feature branch> · Status: todo → running → to review → accepted, or blocked
+Brief: [brief.md](brief.md) · Branch: <feature branch> · Status: todo → running → to review → accepted → delivered, or blocked
 ```
 
 The branch is where accepted tasks land; pick a name that follows the repository's branch convention.
