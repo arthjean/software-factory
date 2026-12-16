@@ -12,6 +12,14 @@ Install from GitHub with the [`skills` CLI](https://github.com/vercel-labs/skill
 bunx skills add arthjean/skills
 ```
 
+## Update
+
+Update every installed skill to its latest version:
+
+```bash
+bunx skills update
+```
+
 ## From idea to pull request
 
 Five skills take a feature from an idea to small pull requests. You stay in the loop at two points: when the brief is written, and when you accept each task.
@@ -102,14 +110,6 @@ Cloudflare's skill that turns a coding agent into a security auditor: it maps th
 
 ```bash
 bunx skills add cloudflare/security-audit-skill --skill security-audit
-```
-
-## Update
-
-Update every installed skill to its latest version:
-
-```bash
-bunx skills update
 ```
 
 ## License
