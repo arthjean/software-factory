@@ -32,15 +32,15 @@ Install all five skills together. Their [shared checker](skills/run-tasks/refere
 /write-brief scroll panes smoothly
 ```
 
-Answer the questions one at a time. Read `tasks/smooth-scrolling/brief.md` and check its numbered outcomes before planning.
+Answer the questions one at a time. Read `tasks/smooth-scrolling/brief.md` and check its numbered outcomes before planning. The brief and the plan are written in your language and stay on your machine: add `/tasks/` to the repository's `.gitignore`.
 
-**2. [Plan the first wave](skills/plan-tasks/SKILL.md)**
+**2. [Plan the work](skills/plan-tasks/SKILL.md)**
 
 ```text
 /plan-tasks tasks/smooth-scrolling/brief.md
 ```
 
-The agent writes `tasks.md`. Each task changes code, proves a result or waits for an external event. Every required outcome maps to a task or to work listed under `Later`.
+The agent writes `tasks.md`: every task the brief needs, from the first to the last. Each task changes code, proves a result or waits for an external event, and every outcome maps to tasks. Before handing off, a fresh agent reviews the plan against the code, the only source of truth, and against the most rigorous approach that holds up. When the work later finds a bug or a better approach, the agent adds or rewrites tasks and records why in the plan's `Changelog`.
 
 **3. [Run the tasks](skills/run-tasks/SKILL.md)**
 
@@ -68,7 +68,7 @@ Read the diff for `read` tasks or inspect the named test or reference for `trust
 
 The agent checks that the results still match what you saw. Sensitive changes get another independent review. A material change comes back to you. Here, `local` keeps the accepted work on your machine.
 
-**5. Repeat steps 3 and 4** as blockers clear. Run `/plan-tasks` again with the same brief when you need the next wave.
+**5. Repeat steps 3 and 4** as blockers clear and the plan's tasks become ready.
 
 **6. [Deliver the accepted work](skills/deliver-tasks/SKILL.md)**
 
