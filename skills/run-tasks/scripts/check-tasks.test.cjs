@@ -30,8 +30,24 @@ function fixture(t) {
   const first = task(1, "first", a);
   const second = task(2, "second", b);
   const plan = first + "\n" + second;
+  const keys = {
+    "Task branch": "taskBranch", Commit: "commit", Tree: "tree", Landed: "landed",
+    PR: "pr", "Pending CI": "pendingCi", Evidence: "evidence",
+  };
+  function write(text) {
+    const tasks = {};
+    const sections = text.split(/^## /m).map(section => {
+      const id = section.match(/^(T\d+) ·/)?.[1];
+      return section.replace(/^(Task branch|Commit|Tree|Landed|PR|Pending CI|Evidence):[ \t]*(.*)\n?/gm, (_, name, value) => {
+        (tasks[id] ||= {})[keys[name]] = value;
+        return "";
+      });
+    });
+    fs.writeFileSync(path.join(cwd, "tasks.md"), "Branch: feature\n" + sections.join("## ") + "\n");
+    fs.writeFileSync(path.join(cwd, "state.json"), JSON.stringify({ tasks }));
+  }
   function check(text, expected, ...args) {
-    fs.writeFileSync(path.join(cwd, "tasks.md"), "Branch: feature\n" + text + "\n");
+    write(text);
     const result = spawnSync(process.execPath, [script, "tasks.md", ...args], { cwd, encoding: "utf8" });
     if (expected) {
       assert.equal(result.status, 1, result.stdout);
@@ -83,12 +99,33 @@ test("closure rejects an unrelated landing and accepts an equivalent squash", (t
   check(done(reverted), /T2.*landing/, "--close", reverted);
 });
 
-test("coverage includes required deferred work and rejects missing or unknown criteria", (t) => {
-  const { check, first } = fixture(t);
+test("every criterion needs a task, and the plan has no Later section", (t) => {
+  const { check, first, plan } = fixture(t);
   check(first, /C2/);
-  check(first + "\n## Later\n- C2 | Run the trial");
-  check(first + "\n## Later\n- C3 | Unexpected", /C3/);
-  check(first + "\n## Later\n- C2 | Run the trial", /Later/, "--close", "0".repeat(40));
+  check(first.replace("C1", "C1, C3"), /C3/);
+  check(first + "\n## Later\n- C2 | Run the trial", /Later/);
+  check(plan + "\n## Changelog\n- 2026-12-17: T2 added after T1 found a race.");
+});
+
+test("task records live in state.json, and --migrate moves them there", (t) => {
+  const { check, plan } = fixture(t);
+  const cwd = process.cwd();
+  check(plan);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "factory-migrate-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(dir, "brief.md"), "**Done when:**\n- C1 Start\n");
+  fs.writeFileSync(path.join(dir, "tasks.md"), [
+    "Branch: feature", "Prior evidence: abc", "## T1 · first", "Status: to review", "Kind: change",
+    "Covers: C1", "Depends on: none", "Review: read", "Done when: Exit is zero.",
+    "Task branch: first", "Commit: 1234", "Tree: 5678", "Pending CI: macOS", "",
+  ].join("\n"));
+  const run = (...args) => spawnSync(process.execPath, [script, "tasks.md", ...args], { cwd: dir, encoding: "utf8" });
+  assert.match(run().stderr, /Move Prior evidence to state.json/);
+  assert.equal(run("--migrate").status, 0);
+  const state = JSON.parse(fs.readFileSync(path.join(dir, "state.json"), "utf8"));
+  assert.deepEqual(state, { tasks: { T1: { taskBranch: "first", commit: "1234", tree: "5678", pendingCi: "macOS" } }, priorEvidence: "abc" });
+  assert.doesNotMatch(fs.readFileSync(path.join(dir, "tasks.md"), "utf8"), /Commit|Prior evidence/);
+  assert.equal(process.cwd(), cwd);
 });
 
 test("rejects duplicate IDs, cycles, unknown or unaccepted prerequisites", (t) => {

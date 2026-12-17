@@ -31,12 +31,12 @@ The step is done when every assumption is answered by the user, decided from cit
 - C1 The user can ...
 - C2 The command returns ...
 **Not now:** what a reader would otherwise assume is in scope.
-**Decided:** each choice already made, with its reason.
+**Decided:** each choice already made, the options it beat, and the evidence.
 **References:** code paths, upstream sources, mockups, prior art.
 **Unknowns:** each open question, and who or what settles it.
 ```
 
-Give each of the 2 to 5 observable outcomes a stable ID (C1, C2, ...), one bullet per outcome. Keep optional work under **Not now**. Every line reads plainly to someone who never saw the conversation. A number comes from evidence or the user. The plan, the tests, and the file list belong to the implementing agent, so the brief carries outcomes only.
+Write the brief in the user's language; the field names and C-IDs stay as they are, since the checker reads them. Give each of the 2 to 5 observable outcomes a stable ID (C1, C2, ...), one bullet per outcome. Keep optional work under **Not now**. Every line reads plainly to someone who never saw the conversation. A number comes from evidence or the user. The plan, the tests, and the file list belong to the implementing agent, so the brief carries outcomes only.
 
 A change that reshapes the architecture replaces the **Decided:** line with a `## Decisions` section: each decision with the options considered, the choice, and the evidence behind it.
 

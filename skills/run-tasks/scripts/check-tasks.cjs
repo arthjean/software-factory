@@ -5,6 +5,20 @@ const { execFileSync } = require("node:child_process");
 const states = ["todo", "blocked", "running", "to review", "accepted", "submitted", "integrated", "delivered"];
 const git = (...args) => execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 const read = file => fs.readFileSync(file, "utf8").replace(/\r/g, "");
+const recordFields = {
+  "Task branch": "taskBranch", Commit: "commit", Tree: "tree", Landed: "landed",
+  PR: "pr", "Pending CI": "pendingCi", Evidence: "evidence",
+};
+const recordLine = /^(Task branch|Commit|Tree|Landed|PR|Pending CI|Evidence|Prior evidence):[ \t]*(.*)\n?/gm;
+const statePath = file => path.join(path.dirname(file), "state.json");
+
+function readState(file) {
+  const target = statePath(file);
+  if (!fs.existsSync(target)) return { tasks: {} };
+  const state = JSON.parse(read(target));
+  requireThat(state && typeof state.tasks === "object" && !Array.isArray(state.tasks), "state.json needs a tasks object");
+  return state;
+}
 
 function requireThat(condition, message) {
   if (!condition) throw new Error(message);
@@ -61,21 +75,17 @@ function parse(file) {
 
   const plan = read(file);
   requireThat(!/^(?:Notes|Review findings|Deviations|Implementation notes):/im.test(plan), "Move notes and review findings to the task commit");
+  const misplaced = plan.match(/^(Task branch|Commit|Tree|Landed|PR|Pending CI|Evidence|Prior evidence):/m);
+  requireThat(!misplaced, "Move " + misplaced?.[1] + " to state.json (run with --migrate)");
+  const state = readState(file);
   const [header, ...sections] = plan.split(/^## /m);
   const branch = field(header, "Branch");
   git("check-ref-format", "refs/heads/" + branch);
   const tasks = new Map();
-  let deferred = false;
   for (const section of sections) {
-    if (section.trimEnd().split("\n")[0] === "Later") {
-      for (const line of section.split("\n").slice(1).filter(line => line.trim())) {
-        const match = line.match(/^- (.+?) \| .+/);
-        requireThat(match, "Invalid Later item: " + line);
-        cover(match[1]);
-        deferred = true;
-      }
-      continue;
-    }
+    const heading = section.trimEnd().split("\n")[0];
+    requireThat(heading !== "Later", "Turn every Later item into a task: the plan has no Later section");
+    if (heading === "Changelog") continue;
     const id = section.match(/^(T[1-9]\d*)\s+· .+/)?.[1];
     requireThat(id, "Invalid task heading: " + section.split("\n")[0]);
     requireThat(!tasks.has(id), "Duplicate task " + id);
@@ -88,11 +98,13 @@ function parse(file) {
     get("Done when");
     cover(get("Covers"));
     const deps = get("Depends on");
-    tasks.set(id, { id, kind, status, section, deps: deps === "none" ? [] : ids(deps, "T") });
+    const record = state.tasks[id] || {};
+    tasks.set(id, { id, kind, status, section, record, deps: deps === "none" ? [] : ids(deps, "T") });
   }
   requireThat(tasks.size, "No tasks");
+  for (const id of Object.keys(state.tasks)) requireThat(tasks.has(id), "state.json names unknown task " + id);
   for (const id of criteria) requireThat(covered.has(id), "Uncovered criterion " + id);
-  return { tasks, deferred };
+  return { tasks };
 }
 
 function checkGraph(tasks) {
@@ -118,14 +130,19 @@ function checkGraph(tasks) {
 }
 
 function checkRecord(task) {
-  const { id, kind, status, section } = task;
-  const get = name => field(section, name);
-  if (status === "blocked") get("Blocked");
+  const { id, kind, status, section, record } = task;
+  const optional = name => record[recordFields[name]];
+  const get = name => {
+    const value = optional(name);
+    requireThat(typeof value === "string" && value.trim(), id + " missing " + name + " in state.json");
+    return value.trim();
+  };
+  if (status === "blocked") field(section, "Blocked");
   if (states.indexOf(status) < states.indexOf("to review")) return;
-  if (status === "delivered") requireThat(!field(section, "Pending CI", true), id + " still owes CI");
+  if (status === "delivered") requireThat(!optional("Pending CI"), id + " still owes CI");
   if (status === "submitted" || status === "integrated") requireThat(kind === "change", id + " has no shipping change");
   if (status === "submitted") get("PR");
-  if (kind === "wait" || (kind === "proof" && field(section, "Evidence", true))) {
+  if (kind === "wait" || (kind === "proof" && optional("Evidence"))) {
     get("Evidence");
     return;
   }
@@ -177,9 +194,28 @@ function publish(tasks, base, head, ...selection) {
   }
 }
 
+function migrate(file) {
+  const state = readState(file);
+  let moved = 0;
+  const [header, ...sections] = read(file).split(/^## /m);
+  const strip = (text, id) => text.replace(recordLine, (line, name, value) => {
+    if (name === "Prior evidence") state.priorEvidence = value.trim();
+    else (state.tasks[id] ||= {})[recordFields[name]] = value.trim();
+    moved++;
+    return "";
+  });
+  const parts = [strip(header, null)];
+  for (const section of sections) parts.push(strip(section, section.match(/^(T[1-9]\d*)\s+·/)?.[1]));
+  requireThat(!("null" in state.tasks || "undefined" in state.tasks), "Task fields outside a task");
+  fs.writeFileSync(file, parts.join("## "));
+  fs.writeFileSync(statePath(file), JSON.stringify(state, null, 2) + "\n");
+  console.log("Migrated", moved, "fields to state.json");
+}
+
 function main(file, mode, ...args) {
-  requireThat(file && (!mode || mode === "--publish" || mode === "--close"), "Usage: check-tasks.cjs tasks.md [--publish base head T1 ... | --close tip]");
-  const { tasks, deferred } = parse(file);
+  requireThat(file && (!mode || ["--publish", "--close", "--migrate"].includes(mode)), "Usage: check-tasks.cjs tasks.md [--migrate | --publish base head T1 ... | --close tip]");
+  if (mode === "--migrate") return migrate(file);
+  const { tasks } = parse(file);
   checkGraph(tasks);
   if (mode === "--publish") {
     publish(tasks, ...args);
@@ -188,7 +224,6 @@ function main(file, mode, ...args) {
   }
   for (const task of tasks.values()) checkRecord(task);
   if (mode === "--close") {
-    requireThat(!deferred, "Required Later items remain");
     requireThat(args.length === 1, "Expected default branch tip");
     const tip = commit(args[0]);
     for (const task of tasks.values()) {

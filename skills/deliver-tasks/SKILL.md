@@ -8,7 +8,7 @@ argument-hint: "[tasks.md] [T-ids] [local|pr|direct]"
 
 Deliver: $ARGUMENTS
 
-Deliver the IDs approved in this handoff or named by the user. An explicit wave delivery selects all accepted tasks. Reconcile existing submissions even when nothing new ships.
+Deliver the IDs approved in this handoff or named by the user. An explicit delivery of the whole plan selects all accepted tasks. Reconcile existing submissions even when nothing new ships.
 
 ## Choose the route
 
