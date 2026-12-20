@@ -34,4 +34,15 @@ Record `submitted` and the PR link. Follow checks and reviews on the current hea
 
 Record `integrated` and `Landed` after observing the actual merge, squash or fast-forward on the default branch. Clear `Pending CI` only from matching results. Set `delivered` once all required evidence holds.
 
-Run the [closure check](../run-tasks/references/checks.md). Verify each criterion against current behavior on the integrated result. Reopen gaps. Once all hold, mark the brief `**Delivered:**` with date and durable references. Report the route, revisions or PRs and outstanding checks.
+Run the [closure check](../run-tasks/references/checks.md). Verify each criterion against current behavior on the integrated result. Reopen gaps. Once all hold, mark the brief `**Delivered:**` with date and durable references.
+
+## Clean up
+
+Leave the machine and the remote as if the run never happened, except for what landed and the `tasks/<feature>/` record.
+
+- After each landing, remove the landed tasks' worktrees, task branches and temporary check branches, locally and on the remote. Stop the processes the run started for them, such as dev servers, watchers and builds. A branch has landed when `git cherry <default> <branch>` prints only `-` lines: a replayed commit gets a new ID that `git branch --merged` misses. Remove any other branch or clean worktree of the repository that passes the same test.
+- After the brief is marked `**Delivered:**`, also delete the feature branch and every proof, checkpoint and `priorEvidence` branch of the feature. The closure check was the last reader of those commits.
+- Never delete the default branch, a branch behind an open PR, the feature branch before the brief closes, a branch or worktree of an undelivered task, other unlanded work or a worktree with uncommitted changes.
+- Sync the main checkout: `git fetch --prune`, `git worktree prune`, then fast-forward the local default branch.
+
+Report the route, revisions or PRs, outstanding checks, and what was removed or kept and why.

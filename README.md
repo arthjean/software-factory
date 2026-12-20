@@ -92,6 +92,8 @@ Set a preference such as `Task delivery: pr` in trusted repository guidance. The
 
 Repeat `/run-tasks` after an interruption or `/deliver-tasks` to reconcile existing PRs. A PR is `submitted` when opened, `integrated` when its change reaches the default branch and `delivered` when the required evidence holds. Close the brief once every outcome holds on the integrated result.
 
+Delivery cleans up behind itself. Each landing removes its worktrees and branches, locally and on the remote, and syncs your default branch. Closing the brief removes the feature, proof and checkpoint branches. Only the landed work and the `tasks/<feature>/` record remain.
+
 See [shared checks and migration](skills/run-tasks/references/checks.md) for existing plans.
 
 ## Third-party skills

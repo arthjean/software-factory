@@ -104,7 +104,7 @@ function parse(file) {
   requireThat(tasks.size, "No tasks");
   for (const id of Object.keys(state.tasks)) requireThat(tasks.has(id), "state.json names unknown task " + id);
   for (const id of criteria) requireThat(covered.has(id), "Uncovered criterion " + id);
-  return { tasks };
+  return { tasks, closed: /^\*\*Delivered:\*\*[ \t]*\S/m.test(brief) };
 }
 
 function checkGraph(tasks) {
@@ -215,8 +215,15 @@ function migrate(file) {
 function main(file, mode, ...args) {
   requireThat(file && (!mode || ["--publish", "--close", "--migrate"].includes(mode)), "Usage: check-tasks.cjs tasks.md [--migrate | --publish base head T1 ... | --close tip]");
   if (mode === "--migrate") return migrate(file);
-  const { tasks } = parse(file);
+  const { tasks, closed } = parse(file);
   checkGraph(tasks);
+  if (closed && !mode) {
+    // Delivery cleanup removes task, proof and feature branches once the brief closes, so a closed
+    // plan is checked for completeness only: its Git records were verified by the closure check.
+    for (const task of tasks.values()) requireThat(task.status === "delivered", task.id + " has not been delivered");
+    console.log("OK closed", tasks.size, "tasks");
+    return;
+  }
   if (mode === "--publish") {
     publish(tasks, ...args);
     console.log("OK", mode, ...args.slice(2));

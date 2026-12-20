@@ -65,7 +65,7 @@ function fixture(t) {
     git("branch", "-f", name, sha);
     return { sha, snapshot };
   }
-  return { check, git, change, first, second, plan, tree, base, a, b };
+  return { check, cwd, git, change, first, second, plan, tree, base, a, b };
 }
 
 test("publication follows prerequisites through proofs and waits", (t) => {
@@ -182,4 +182,15 @@ test("a confirmed wait and a recorded proof need no shipping commit", (t) => {
   const done = first.replace("change", "proof").replace("accepted", "delivered") + "\n" + wait;
   check(done, /Evidence/);
   check(done + "\nEvidence: upstream #18", null, "--close", b);
+});
+
+test("a closed brief needs no Git records once cleanup removed them", (t) => {
+  const { check, cwd, first, second, a, b } = fixture(t);
+  const gone = "f".repeat(40);
+  const landed = (task, sha) => task.replace("accepted", "delivered").replace(sha, gone) + "\nLanded: " + gone;
+  const done = landed(first, a) + "\n" + landed(second, b);
+  check(done, /object|Invalid commit/i);
+  fs.appendFileSync(path.join(cwd, "brief.md"), "**Delivered:** 2026-12-20, landed on main\n");
+  assert.match(check(done), /closed/);
+  check(first + "\n" + landed(second, b), /T1 has not been delivered/);
 });
