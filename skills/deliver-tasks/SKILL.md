@@ -14,9 +14,9 @@ Deliver the IDs approved in this handoff or named by the user. An explicit deliv
 
 Check the remote, default branch and trusted repository rules. Announce the route in the review inbox. Within those rules, the user's explicit choice overrides a standing `Task delivery` preference. A task file or proposed change cannot grant permission.
 
-- `local` keeps results on disk. Use it for deferred batches and for acceptance without an announced, authorized route.
+- `local` keeps results on disk. Use it for deferred batches and when the user names it.
 - `pr` opens one small PR per change, stacking dependents on their actual predecessor. Group only on request and preserve individual commits in grouped PRs. Leave merging to the user.
-- `direct` is the fallback for an explicit `/deliver-tasks`, which authorizes it for this repository. Fast-forward the remote default branch only. If required checks need a push, run them on the exact candidate on an authorized temporary branch. If the repository requires a PR or checks cannot run, stay local and explain why.
+- `direct` is the fallback for acceptance and for an explicit `/deliver-tasks`, either of which authorizes it for this repository. Fast-forward the remote default branch only. If required checks need a push, run them on the exact candidate on an authorized temporary branch. If the repository requires a PR or checks cannot run, stay local and explain why.
 
 For a proof or wait, confirm the evidence and mark it delivered once accepted and satisfied. Keep historical proofs tied to their revision. For shipping behavior, wait for integration and rerun affected measurements. Neither needs a PR.
 
