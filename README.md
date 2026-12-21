@@ -85,8 +85,8 @@ Set a preference such as `Task delivery: pr` in trusted repository guidance. The
 | Mode | After acceptance |
 |---|---|
 | `local` | Keep results local. This is the fallback without an agreed route. |
-| `pr` | Open PRs automatically. An explicit `/deliver-tasks` also defaults to PRs without a preference. |
-| `direct` | With explicit permission for this repository, fast-forward its default branch after required checks. Repository protections still apply. |
+| `pr` | Open PRs automatically. |
+| `direct` | Fast-forward the default branch after required checks. An explicit `/deliver-tasks` defaults to it without a preference. Repository protections still apply. |
 
 ### Resume and close
 
