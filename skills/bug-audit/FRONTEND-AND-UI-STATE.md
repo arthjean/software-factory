@@ -13,7 +13,7 @@ Use alongside `BUG-CLASSES.md`. This file covers render and effect lifecycles, r
 - Drive the defect through the real component or store seam: render, interact, resolve async work in a chosen order, and assert on what the user sees or what the store holds. A test that calls a private helper does not prove a UI defect.
 - Control time and ordering explicitly: fake timers, deferred promises resolved in a chosen order, and an aborted or pending request. Out-of-order and unmount defects need a deterministic_schedule, not a lucky run.
 - Framework guarantees are real: batching, keyed reconciliation, automatic request deduplication in the data layer, and abort-on-unmount helpers. Check which ones the code actually uses before claiming a race.
-- Use `confirmed` for a red component, store, or hydration test in the local test environment. Use `needs_validation` when the defect depends on real browser behavior the local DOM cannot reproduce (layout, IME composition, focus quirks, back-forward cache, a specific engine).
+- Use `confirmed` for a red component, store, or hydration test in the local test environment. Use `needs_validation` when the defect depends on browser behavior that neither the local DOM nor an already installed browser can show (layout, IME composition, focus quirks, back-forward cache, a specific engine).
 ```
 
 ## Render and effect lifecycle bug classes (subagent_type: `general`)
@@ -72,3 +72,4 @@ An input switches between controlled and uncontrolled, formats its value on ever
 3. A `confirmed` record needs a red component, store, or hydration test through the real seam, with ordering fixed by fake timers or deferred promises, and a control (requests resolved in order, mutation succeeding, single activation) where practical.
 4. For leaks, show growth across repeated mount and unmount cycles, not one retained reference.
 5. Use `needs_validation` when the decisive behavior belongs to a real browser engine, device, extension, or deployed caching layer, and name the exact observation an owner can make (a browser profile recording, a specific engine test, a production error log query).
+6. A layout or rendering defect can be settled locally when a browser is already installed and the execution policy allows it. Serve the page on loopback, keep the browser profile in scratch, and compare a screenshot with the mockup, design, or documented behavior that states the invariant. The red check asserts a measured value (element box, computed style, visible text); the screenshot supports it.

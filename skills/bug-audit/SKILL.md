@@ -7,13 +7,13 @@ description: Proactive correctness audit that hunts unreported bugs (logic error
 
 Find defects that break a behavioral invariant on a reachable path, then give owners the source evidence, a failing check that proves the defect, its priority, and the smallest effective fix. This is a source-first, proof-by-execution workflow. A candidate without a named invariant, a concrete trigger, and an observed wrong result is not a confirmed finding.
 
-Security exploitability is out of scope. A defect is in scope for its correctness consequence; when its main consequence is a crossed trust boundary, record a one-line hardening note for a security review and leave exploitability unassessed. A single failure someone already observed (an error, a stack trace, a failing test) is diagnosis, not audit: hand it to `meta-debug`.
+Security exploitability is out of scope. A defect is in scope for its correctness consequence; when its main consequence is a crossed trust boundary, record a one-line hardening note for a security review and leave exploitability unassessed. A single failure someone already observed (an error, a stack trace, a failing test) is diagnosis, not audit: hand it to `diagnosing-bugs`.
 
 ## Operating modes
 
 This skill is guidance by default. Loading it does not authorize the complete audit workflow or file creation.
 
-- **Guidance mode**: For correctness questions, a focused review of one module, flow, or diff, triage of a suspected defect, or methodology, use only the relevant parts of this skill. Do not automatically run all six phases, create an output directory, or write audit artifacts. You may launch focused agents when useful; they return results to the current task.
+- **Guidance mode**: For correctness questions, a focused review of one module, flow, or diff, triage of a suspected defect, or methodology, use only the relevant parts of this skill. Do not automatically run all six phases, create an output directory, or write audit artifacts. You may launch focused agents when useful; they return results to the current task. Prove each suspected defect with one narrow red check and its control. Answer in the conversation: each defect with its invariant, trigger, and check, then what you could not check and any other problem you noticed. Leave the code as it is unless the user asked for fixes.
 - **Full audit mode**: Use the complete workflow when the user explicitly asks to bug-audit or bug-hunt a codebase, asks for a full, comprehensive, or end-to-end correctness review, or requests report artifacts. Run all six phases and write the files defined below.
 
 If the request could mean either mode, ask one focused question before creating files or starting the complete workflow.
@@ -57,6 +57,8 @@ In full audit mode, resolve these values before reconnaissance:
 - **Output directory**: a new writable directory outside the target, defaulting to `~/bug-audit/<repo-name>/run-<N>`, where `<N>` is the next unused integer. Use a directory inside the target only when the user explicitly selects it and the parent verifies that version control ignores the whole directory. Otherwise stop and request an external path.
 - **Source ref**: the reviewed commit and whether the worktree is dirty. Do not treat unreviewed generated or modified files as another revision.
 - **Execution policy**: one of the three policies above.
+
+Then tell the user in a sentence or two what will run: profile, scope, execution policy, and roughly how many agents. During the run, send a short update when a phase starts, the plan changes, or something slow launches. A time target from the user shapes the profile and scope; it never replaces a terminal state.
 
 ### Write isolation
 
@@ -158,6 +160,12 @@ A `confirmed` record carries a check that ran **red**: it fails on the current s
 
 A check that passes, fails for a different reason, or fails only because the harness itself is wrong does not prove the candidate. For a non-deterministic defect, record runs executed and failed; the rate must be high enough to separate the defect from noise, and the control must stay green across the same number of runs. The red check becomes the record's `regression_test`.
 
+Each role runs a decisive check once: the hunter to prove the defect, then each independent verifier the profile requires. Repeat it on unchanged source only to measure a non-deterministic defect, which deserves as many bounded runs as its rate needs.
+
+### Weigh evidence, not objections
+
+Every agent works alone and reports claims. None asks another for permission or waits for an answer: a missing fact becomes a recorded blocker, and the work continues with the next unit. A rejection, a demotion, or a critic's objection is worth the evidence it cites, so the parent opens that evidence before acting on it. A real defect dropped because an agent objected without proof is as much an audit failure as a false finding.
+
 ### Respect what source cannot show
 
 Production data shape, real traffic concurrency, hardware and platform behavior, third-party service behavior, and deployed configuration are real conditions. If one is decisive and cannot be reproduced locally, do not assume it either way. Use `needs_validation` with the exact missing fact and a safe owner-observed check (a log or metric query, a read-only data query, a platform test the owner runs).
@@ -178,7 +186,7 @@ The high/medium discriminator: does the wrong result persist or propagate beyond
 
 ### Recommend the smallest effective fix
 
-For each confirmed finding, identify the invariant and the narrowest source change that enforces it where it is first violated, with the regression test that proves it. Prefer a fix at the root over a guard at the symptom: a null check, default value, or catch that hides an upstream defect moves the bug instead of fixing it. The audit describes fixes; it does not modify target source. Fixing is a separate step, and each confirmed record's regression test is the reproducer `meta-debug` needs.
+For each confirmed finding, identify the invariant and the narrowest source change that enforces it where it is first violated, with the regression test that proves it. Prefer a fix at the root over a guard at the symptom: a null check, default value, or catch that hides an upstream defect moves the bug instead of fixing it. The audit describes fixes; it does not modify target source. Fixing is a separate step, and each confirmed record's regression test is the reproducer `diagnosing-bugs` needs.
 
 ## Full audit workflow
 
@@ -206,3 +214,7 @@ Do not end the run before one of exactly two terminal states: (a) all Phase 6 ar
 9. Re-reporting carried same-source prior confirmed records or using them as exemplars that anchor the hunt.
 10. Assigning severity to `needs_validation` records.
 11. Editing target source during the audit, or writing the report before independent verification.
+
+## Sources
+
+Checking effort, independence between agents, and progress updates are tuned against [Getting the most out of Opus 5.6](https://claude.dev/blog/getting-the-most-out-of-opus-5-6/) (Anthropic, 2026-12-21).

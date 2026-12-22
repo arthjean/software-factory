@@ -41,6 +41,9 @@ Read the source that defines what must stay true. Map:
    assumptions, idempotency keys, and ordering guarantees.
 6. Cross-component assumptions: nullability, units, encodings, time zones, rounding,
    pagination, and versioning at each module, service, or storage boundary.
+7. Contradictions: every contract that two sources state differently (documentation,
+   type, schema, test, caller), with both locations. A contradiction is a lead for
+   hunters, not a finding.
 Classify every invariant by enforcement: enforced (type, constraint, lock, or
 transaction), tested, documented, or implied only. Return invariants and their
 locations with repository-relative file:line references. Do not infer runtime behavior.
@@ -109,7 +112,7 @@ The parent synthesizes `<output-dir>/architecture.md`, with a hard cap of about 
 2. The comparable-stack baseline from Agent 1a, when one is source-grounded: the bug patterns that stack is known for. Use it to aim hunters, never to dismiss a demonstrated finding.
 3. Tech stack, concurrency model, execution policy, and offline build and test limits.
 4. Entries and the important entry-to-effect and lifecycle paths.
-5. The invariants table: each invariant, its location, and its enforcement level. Invariants that are implied only, or documented but neither enforced nor tested, are the primary hunting ground.
+5. The invariants table: each invariant, its location, its enforcement level, and any source that contradicts it. Invariants that are implied only, or documented but neither enforced nor tested, are the primary hunting ground.
 6. The ranked hotspots from Agent 1d with their strongest signals.
 7. Repository-relative starting paths.
 8. Prior coverage gaps, changed-source and blocked revalidation targets, and same-source confirmed exclusions.

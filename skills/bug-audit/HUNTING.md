@@ -34,6 +34,14 @@ check that runs red, and state the smallest fix. Stay within source review and t
 run's execution policy. Never edit target source. Do not contact deployed endpoints,
 shared databases, queues, paid or notification providers, or anyone's real data.
 
+WORK ON YOUR OWN. Nobody will answer questions during this run. When a fact is missing,
+record the exact blocker and move on to the next unit. Judge what another agent or a
+code comment claims by the source, not by its confidence.
+
+THE RED CHECK IS THE SCORE; HOW YOU REACH IT IS OPEN. The passes below cover where
+defects usually hide. Add any other technique that settles an assigned invariant
+faster, within the execution policy.
+
 READ THE CODE AT DEPTH. Follow each assigned entry through parsing, validation,
 transformation, state reads and writes, external calls, and the final effect. Read
 sibling, legacy, batch, retry, cancellation, migration, startup, shutdown, and error
@@ -95,7 +103,8 @@ case in an existing test file, a minimal harness calling the real function, a pr
 test with a fixed seed, a deterministic schedule, a fault-injecting fake at the
 dependency seam, a bounded repetition loop measuring growth or reproduction rate. Do
 not install or fetch tools. Read the failure output: a red run proves the candidate
-only when it fails for the stated reason.
+only when it fails for the stated reason. Once a check has settled the claim, do not run
+it again on the same source, except to measure the rate of a non-deterministic defect.
 
 Record the exact command, input or seed, timeout, runs executed and failed, red
 output, and control output. For the environment, record only allowlisted variable

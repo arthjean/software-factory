@@ -16,6 +16,10 @@ output only in scratch and list the files to promote; the parent promotes them b
 promotion procedure block included verbatim in this prompt. If promotion is
 unavailable or fails, do not use that file as evidence.
 
+Refute with evidence only. A rejection or demotion cites the guard, caller, documented
+intent, or check output that defeats the claim, or the exact decisive fact that is
+missing. If you looked and found none, the candidate stands.
+
 1. Verify every trace and evidence file, positive line number, scope, and description.
    Confirm the first entry is a real reachable entry (a route, command, job, handler,
    or exported API that something calls outside tests) and the last is the claimed
@@ -32,7 +36,8 @@ unavailable or fails, do not use that file as evidence.
    stated rate, rebuild it once; if it still does not go red for the stated reason,
    demote or reject.
 4. When the proposed fix is small and local, apply it in your scratch copy and confirm
-   the regression test turns green and adjacent tests stay green. A fix that only
+   the regression test turns green and adjacent tests stay green, in one run of each. A
+   fix that only
    catches, defaults, or guards the symptom is not the root fix: correct the
    remediation. Record what you observed in the confidence reason.
 5. Verify that likelihood, impact, confidence, and the remediation match only what the
@@ -73,6 +78,8 @@ all your processes end, the parent promotes each allowlisted file separately:
 ```
 
 A verifier can promote `needs_validation` to `confirmed` only after independently establishing the complete path and a red check for the stated reason. Demote a proposed confirmation to `needs_validation` when a specific production, platform, third-party, or deployment fact remains decisive and unknown. Use `rejected` when source, a re-run check, a visible guard, an unreachable trigger, intended documented behavior, or an impossible prerequisite refutes the claim. A prior confirmed record whose regression test now runs green on current source is `rejected` with reason `fixed_in_current_source`. `needs_validation` is never a parking place for a speculative idea.
+
+Before recording a rejection or a demotion, the parent opens the evidence it cites. When that evidence does not defeat the claim, the parent does not overturn the decision itself: it discards the result and gives the candidate to one fresh verifier, without the first conclusion, when the budget permits; otherwise the candidate stays unvalidated under the incomplete-run rule. The second verifier's decision stands.
 
 The parent checks that each verifier returned the same fingerprint unless it identified a genuinely different root cause. Merge corrections, record the decision in every linked coverage unit, and ensure there is one final record per fingerprint. Discard a malformed or prose-wrapped verifier result without repairing it; re-run that candidate with a fresh verifier when the budget permits, otherwise it remains an unvalidated ledger candidate under the incomplete-run rule.
 
@@ -130,7 +137,7 @@ For `needs_validation`, require it to check:
 
 Each verifier returns exactly one JSON object: `{"decision":"verified","fingerprint":"..."}` or `{"decision":"replace","reason":"...","record":{...}}`, with no surrounding prose. A replacement record must match its `confirmed`, `needs_validation`, or `rejected` schema branch. Treat a malformed or prose-wrapped Phase 5 result the same way as in Phase 3: discard it without repairing it and re-run with a fresh verifier when the budget permits.
 
-Do not apply a Phase 5 replacement as final when it promotes a record to a stronger verdict, including any promotion to `confirmed`, or materially changes the root cause, invariant, trace, reproduction input or observed result, regression test, demonstrated impact, or severity. Give that complete replacement to a new independent verifier that did not hunt, perform Phase 3 validation, or propose the Phase 5 replacement. The new verifier rechecks the current source and independently re-runs the decisive check under the execution policy, then returns `verified` or another replacement. Apply a material replacement only after this fresh verification. If another material replacement results, repeat with a fresh verifier. If budget or independence is unavailable, remove the disputed record from `findings.json`, keep its ledger unit as an unresolved candidate, and set `run_status: "incomplete"` with an exact `incomplete_reason`. Non-material wording or repository-line corrections may be applied directly when they do not change meaning or evidence.
+Do not apply a Phase 5 replacement as final when it promotes a record to a stronger verdict, including any promotion to `confirmed`, or materially changes the root cause, invariant, trace, reproduction input or observed result, regression test, demonstrated impact, or severity. Give that complete replacement to a new independent verifier that did not hunt, perform Phase 3 validation, or propose the Phase 5 replacement. The new verifier rechecks the current source and independently re-runs the decisive check under the execution policy, then returns `verified` or another replacement. Apply a material replacement only after this fresh verification. If another material replacement results, repeat once more with a fresh verifier. If that verifier also returns a material replacement, or if budget or independence is unavailable, remove the disputed record from `findings.json`, keep its ledger unit as an unresolved candidate, and set `run_status: "incomplete"` with an exact `incomplete_reason`. Non-material wording or repository-line corrections may be applied directly when they do not change meaning or evidence.
 
 After every applied replacement, rerun both validators and update linked ledger decisions. If a final verifier identifies a separate root cause, assign a new fingerprint and send it through independent candidate validation before inclusion. Set `run_status: "complete"` only when every ledger candidate has an independent final disposition and every retained record passes Phase 5.
 
@@ -151,7 +158,7 @@ Write:
 5. A separate `NEEDS VALIDATION` table. Give each lead's title, repository trace, exact blocker, bounded local next step, and owner-observed check. Do not assign severity or call it a confirmed defect.
 6. A fix queue: confirmed fingerprints ordered by severity, then by shared root cause, each with its regression test command as the reproducer for the fixing step.
 7. Separate hardening notes and positive source patterns (invariants that are enforced and tested well).
-8. Coverage summary from the ledger: covered, candidate, blocked, and deferred counts, important exclusions, implied-only invariants left unexamined, and the final critic result.
+8. Coverage summary from the ledger: covered, candidate, blocked, and deferred counts, important exclusions, implied-only invariants left unexamined, and the final critic result. Close with what is weakest: the confirmed records whose proof is least certain and why, and what the run could not check.
 
 Do not describe rejected records as findings. Mention their fingerprints only when they explain a prior disagreement, a fix since a prior run, or a coverage decision.
 
