@@ -16,11 +16,14 @@ The code is the only source of truth. A Markdown file in the repository (a READM
 
 For each part of the work, find how the strongest existing implementations solve the same problem, in their source code when it is available. Choose the most rigorous, state-of-the-art approach that holds up: the one a senior engineer who knows the field would defend. The simplest or fastest approach is right only when it is also the best, and the plan says why. Rigor is not over-engineering: an abstraction, option, or layer earns its place through a need the brief or the code shows. A task that makes a choice the brief has not decided names it and the option it beats.
 
+When a task has a score (a failing test, a benchmark, an image to match), state the score, give what you found as a starting point, and leave the approach to the worker, who can find a better one by trying. Fix the approach in the plan only when the brief decided it or other tasks depend on it. When the score does not exist yet, an earlier task builds it.
+
 ## Shape the plan
 
 - Cover the whole brief now. Every C-ID maps to tasks: a risky assumption becomes an early `proof`, an external dependency a `wait`, an edge case or failure mode a line of some task's Done when. The plan has no Later section; what the brief excludes stays under its **Not now**.
 - Put first the tasks most likely to change the rest: proofs that settle an assumption, then data model, interfaces, and user-facing behavior. Mechanical work comes last.
 - Give each task one coherent result a person can review in one sitting. Name only true prerequisites, including an external decision that must come first.
+- Write each Done when as a check the worker can run by itself. For speed or quality, give the baseline, the target, how it is measured, and what must stay the same. For something people look at, name the reference it is compared with and the finish the brief asks for.
 - `change` produces one atomic code change and its tests.
 - `proof` establishes a fact, such as a seven-day trial. Say whether its target is a fixed revision or the final integrated result. It needs evidence even with no code diff.
 - `wait` tracks an external event or decision: who settles it, and how to observe it.
@@ -55,11 +58,13 @@ Review: read
 
 ## Review the plan
 
-Before handing off, give the brief, the plan, the repository's rules, and the code to a reviewer that did not write the plan: a fresh subagent, or a prompt for a fresh session when the harness has none. It judges against the code only: every fact the plan states, whether each Done when is observable from a real entry point, the coverage of every C-ID, the order of dependencies, and whether each approach is the most rigorous one that holds up without over-engineering. It reports blocking findings with their evidence. Fix each confirmed one, and repeat until a pass finds none.
+Before handing off, give the brief, the plan, the repository's rules, and the code to a reviewer that did not write the plan: a fresh subagent, or a prompt for a fresh session when the harness has none. It judges against the code only: every fact the plan states, whether each Done when is observable from a real entry point, the coverage of every C-ID, the order of dependencies, and whether each approach the plan fixes is the most rigorous one that holds up without over-engineering. It reports blocking findings with their evidence. Fix each confirmed one, then have the changed tasks and those that depend on them reviewed again, until a pass finds none.
 
 ## Amend the plan
 
 The plan changes when the work teaches something: a bug found, a better approach, an incompatibility, a missing step. Add a task with the next free ID or rewrite a task that has not started; IDs never change. Review a new or rewritten task as above, and record each amendment under `## Changelog` with its date and reason. A change to a decision of the brief waits for the user.
+
+When the user changes a requirement midway, in words or by marking up a picture, update the brief, then only the tasks the change touches. Whatever they did not name stands, every other Done when included. A finished task the change touches gets a new task that reworks it.
 
 ## Finish
 

@@ -24,13 +24,13 @@ For a proof or wait, confirm the evidence and mark it delivered once accepted an
 
 Fetch the target. Build an isolated candidate from the actual base and only the selected commits, in prerequisite order. After a squash or rebase, rebuild the remaining stack. For changed revisions, repeat [acceptance checks](../accept-task/SKILL.md) without invoking delivery again. Material changes need fresh approval.
 
-Before each push, run repository checks and the [range check](../run-tasks/references/checks.md) against the remote tip, PR base or previous published head for a follow-up. Push exactly the checked head. Preserve public history and branch protections. If the base moves, rebuild and revalidate, using a fresh temporary branch when needed. Stop after two failed attempts to catch up.
+Before each push, run the repository checks that [have not already passed on this tree](../run-tasks/references/checks.md#how-much-to-check), and the [range check](../run-tasks/references/checks.md) against the remote tip, PR base or previous published head for a follow-up. Push exactly the checked head. Preserve public history and branch protections. If the base moves, rebuild and revalidate, using a fresh temporary branch when needed. Stop after two failed attempts to catch up.
 
 Use the PR template. Explain the outcome and reason, exact error for a fix, checks by platform, measured results, gaps, applicable rules and stack links. Use non-closing issue references and omit AI attribution.
 
 ## Follow through
 
-Record `submitted` and the PR link. Follow checks and reviews on the current head while active. [Repair and review](../run-tasks/references/review.md) in-scope failures. Stop at human review, a persistent blocker or an external wait. Resume from live PR and CI state without duplicating work.
+Record `submitted` and the PR link. Follow checks and reviews on the current head while active. [Repair and review](../run-tasks/references/review.md) in-scope failures. A comment from a bot or another agent is a claim: fix it when the code confirms it, otherwise set it aside and say why in the report. Stop at human review, a persistent blocker or an external wait. Resume from live PR and CI state without duplicating work.
 
 Record `integrated` and `Landed` after observing the actual merge, squash or fast-forward on the default branch. Clear `Pending CI` only from matching results. Set `delivered` once all required evidence holds.
 

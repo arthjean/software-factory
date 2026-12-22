@@ -22,6 +22,17 @@ Keep the [plan format](../../plan-tasks/SKILL.md). `tasks.md` holds each task's 
 
 The range check validates the selected records and all their prerequisites, including changes behind proofs and waits. The full plan and closure checks validate every record. A landing must contain the reviewed commit or reproduce its exact file changes (paths, modes and before/after object IDs). For a squash that combines changes or resolves conflicts, review the actual combined candidate and reconcile the records before closing. The tree check confirms the recorded snapshot, not that tests actually ran. Inspect test output, approval, applicable rules, changes to the environment, external evidence and remote state separately.
 
+## How much to check
+
+Match the checking to the risk: every extra run is time the user waits.
+
+- **Routine change:** the tests for what changed, once, then the repository's full suite once on the final candidate.
+- **Sensitive change** (permissions, data loss, public contracts, concurrency, a migration) or a bug that is hard to reproduce: as much as it takes to be sure.
+- **Benchmark or old-against-new comparison:** when the task's Done when asks for a measurement.
+- **A check that already passed** stands, through acceptance and delivery, while [its conditions still match](review.md). The same tree in the same environment needs no second run.
+
+A repository rule that asks for more wins.
+
 ## Existing work
 
 Run the checker with `--migrate` to move record lines out of `tasks.md` into `state.json`. Turn every `## Later` item into a task with the next free ID, as [plan-tasks](../../plan-tasks/SKILL.md) describes, and review them. Reconcile the tracker with Git and live PRs. Preserve IDs and history. Number the brief's outcomes and map each to tasks. Split the old header into separate Brief and Branch lines. Resolve alternative prerequisites against evidence.
