@@ -8,7 +8,7 @@ equivalent behavior across Codex and Claude Code.
 - [Provider semantics](#provider-semantics)
 - [Placement test](#placement-test)
 - [Authoring test](#authoring-test)
-- [Bridge patterns](#bridge-patterns)
+- [Migrating a CLAUDE.md](#migrating-a-claudemd)
 - [Acceptance checks](#acceptance-checks)
 
 ## Provider semantics
@@ -32,20 +32,28 @@ Sources: [OpenAI, Custom instructions with AGENTS.md](https://developers.openai.
 
 ### Claude Code
 
-- Claude Code discovers `CLAUDE.md`, not `AGENTS.md`.
-- A line such as `@AGENTS.md` imports the target at session start; remaining
-  `CLAUDE.md` content is appended.
-- Relative imports resolve from the importing file. Imports outside a project
-  may require first-use approval at project scope.
-- Claude walks from the filesystem root toward the working directory and
-  concatenates applicable `CLAUDE.md` and `CLAUDE.local.md` files. Nested files
-  can load when Claude works in their subtree.
-- Contradictory instructions may be followed arbitrarily. Imported files still
-  consume context. Anthropic recommends fewer than 200 lines per `CLAUDE.md`.
+- Since version 2.1.277, Claude Code reads `AGENTS.md` directly when no
+  `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md` exists in the working
+  directory or above it. One such file is enough to hide every `AGENTS.md`
+  loaded at launch.
+- `~/.claude/CLAUDE.md`, a managed `CLAUDE.md`, and `.claude/rules/` do not count
+  for that check and load alongside `AGENTS.md`.
+- At session start it loads each `AGENTS.md` and `.claude/AGENTS.md` from the
+  working directory and the directories above it. It loads a nested one when it
+  opens a file there with the Read tool, provided that subdirectory has no
+  `CLAUDE.md` of its own. A rule that must hold earlier belongs at the root.
+- It does not read `AGENTS.override.md` or `AGENTS.local.md`.
+- The Project instructions setting in `/config` changes this behavior:
+  `claude-md-and-agents-md` reads both files, `claude-md` ignores `AGENTS.md`.
+- `@path` imports work inside `AGENTS.md` and still consume context, but Codex
+  sees them as plain text: use a link for shared guidance.
+- Contradictory instructions may be followed arbitrarily. Anthropic recommends
+  fewer than 200 lines per instruction file.
 - Use `.claude/rules/` for modular or path-scoped Claude-only rules and skills
   for task-specific procedures.
 
 Source: [Anthropic, How Claude remembers your project](https://code.claude.com/docs/en/memory)
+(read on 2026-12-22)
 
 ## Placement test
 
@@ -55,11 +63,11 @@ to infer, has a narrow valid scope, and can be checked. Then place it once:
 | Candidate | Destination |
 |---|---|
 | One-off task constraint | Current prompt |
-| Preference or fact learned incidentally during work | Claude Code auto-memory, not `CLAUDE.md` |
-| Personal default across repositories | Global `AGENTS.md` |
+| Preference or fact learned incidentally during work | Claude Code auto-memory, not `AGENTS.md` |
+| Personal default across repositories | Global `AGENTS.md` for Codex, `~/.claude/CLAUDE.md` for Claude Code, from one canonical source |
 | Shared durable repository rule | Root `AGENTS.md` |
-| Subtree-specific rule | Nested `AGENTS.md` plus Claude bridge |
-| Claude-only path rule | `.claude/rules/*.md` |
+| Subtree-specific rule | Nested `AGENTS.md` |
+| Claude-only rule, path-scoped or not | `.claude/rules/*.md` |
 | Long architecture or policy knowledge | Linked repository documentation, or the code that states it (tests, schemas, mockups) |
 | Repeatable task procedure | Skill |
 | Objective invariant | Test, type, linter, hook, or CI |
@@ -71,6 +79,8 @@ Reject:
 - generic advice such as "write clean code" or "be careful";
 - reasoning nudges such as "think carefully" or "think step by step": current
   models already reason before replying, and depth is an effort setting;
+- word-saving rules for replies ("sacrifice grammar", telegraphic style): they
+  make Opus 5.6 replies hard to read;
 - sediment gates ("ask before", "confirm first") written to restrain an older
   model, unless they protect an irreversible or externally visible action;
 - worst-case absolutes ("never write multi-line comments") where a pointer to
@@ -104,37 +114,36 @@ Grade every retained line:
 Prefer concise headings and short rules. Explain rationale only when it prevents
 misapplication. Put consequential guidance before lower-risk conventions.
 
-## Bridge patterns
+## Migrating a CLAUDE.md
 
-Repository pair in the same directory:
+Handle each repository `CLAUDE.md` or `.claude/CLAUDE.md`, nested ones included,
+by what it holds:
 
-```md
-@AGENTS.md
-```
+| Content | Action |
+|---|---|
+| Only `@AGENTS.md`, a symlink to it, or a sentence pointing at it | Delete the file |
+| An import plus Claude-only behavior | Move that behavior to `.claude/rules/*.md`, then delete the file |
+| Shared rules | Run each through the placement test, move what passes to the `AGENTS.md` of the same scope, then delete the file |
 
-Repository pair with a necessary Claude-only tail:
+Delete a file only once every rule it held is moved or named as dropped in the
+report. Remove a `SessionStart` hook that prints `AGENTS.md`: it would load the
+content twice.
 
-```md
-@AGENTS.md
-
-## Claude Code
-
-- Apply the provider-specific rule here.
-```
-
-For global files in different configuration directories, compute and verify the
-relative path. For every nested canonical file intended for both agents, create
-the corresponding nested Claude bridge. Prefer imports over symlinks for
-portability and for the ability to add a provider-specific tail.
+Some sessions still read only `CLAUDE.md`: a version before 2.1.277, the setting
+`claude-md`, or the built-in plugin that reads `AGENTS.md` disabled. When you
+find evidence of one, report it and recommend the update or the setting.
 
 ## Acceptance checks
 
 - The canonical source and all effective scopes are named.
 - Every command, linked file, and import target exists.
-- The import graph is acyclic.
+- The amount of checking is stated for routine and risky changes.
+- No `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md` hides an `AGENTS.md`
+  from Claude Code, or the report names the one that does.
+- Any `@path` import inside `AGENTS.md` is acyclic.
 - No effective chain contains duplicated or contradictory meanings.
 - Shared guidance contains no secret, PII, or private machine-only detail.
-- Each Claude-loaded file remains below the 200-line target.
+- Each `AGENTS.md` remains below the 200-line target.
 - The combined Codex project chain remains below its configured byte limit.
 - Root and representative nested directories produce the intended effective
   rules in fresh sessions when live validation is authorized.
