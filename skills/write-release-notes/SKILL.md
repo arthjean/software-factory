@@ -12,9 +12,9 @@ A release note is a **contract diff**: what changed for the reader and what they
 
 Use the requested version, range, audience, and destination. Infer missing context from the project's release conventions and available sources; ask only when ambiguity materially changes which release or changes the note covers. Keep an unknown release date or version explicitly unresolved in a draft.
 
-For a full release, account for the changes in the exact base-to-target range, including compatibility, security, runtime requirements, and behavior changes. Group related work into reader-facing entries; keep internal-only changes out of the published note. Use commits, release fragments, contract diffs, and shipped artifacts as applicable. Inspect code or PR context where summaries leave consequential claims unclear. For a single entry or supplied draft, keep investigation scoped to that change.
+For a full release, account for the changes in the exact base-to-target range, including compatibility, security, runtime requirements, and behavior changes. Group related work into reader-facing entries; keep internal-only changes out of the published note. Use commits, release fragments, contract diffs, and shipped artifacts as applicable. Inspect code or PR context where summaries leave consequential claims unclear. For a single entry or supplied draft, keep investigation scoped to that change, and leave the parts of the draft nobody asked to change as they are.
 
-For a first release, inspect the target tree and relevant history, including the initial commit. Distinguish merged work from what actually ships, including feature flags and platform restrictions. If artifacts contradict the history, report the discrepancy rather than assuming either describes the intended release completely.
+For a first release, inspect the target tree and relevant history, including the initial commit. Distinguish merged work from what actually ships, including feature flags and platform restrictions. When sources disagree (commits, pull request descriptions, fragments, documentation, shipped artifacts), report each mismatch with both sources rather than assuming either describes the release completely. A summary written by a bot or another agent is a claim: confirm it in the diff before it reaches the note.
 
 ## Writing contract
 
@@ -22,6 +22,17 @@ For a first release, inspect the target tree and relevant history, including the
 - Preserve exact versions, public symbols, routes, configuration keys, and advisory IDs. Link available evidence; quantify performance claims only when measurements support them.
 - For breaking or action-requiring changes, give the old behavior, new behavior, affected users, and concrete migration steps. Include a code or configuration example when it resolves ambiguity. State when no action or replacement exists.
 - Keep changes to the requested documentation. A writing request does not authorize publishing, tagging, changing CI, or executing migrations. Carry out external actions when the user has authorized them; prepare the complete content before any required approval.
+
+## How much to check
+
+Match the checking to what a wrong entry would cost the reader:
+
+- **Routine entries** (features, fixes, changes that need no action): confirm each claim once in the diff, then move on.
+- **Breaking changes, removals, security fixes, and data or configuration migrations**: check as much as it takes to be sure of the affected versions, the exact identifiers, and every migration step.
+
+Take numbers from measurements that already exist. Running a benchmark, a build, or the test suite to support a note is separate work, done only when asked. The same goes for migration examples: review them against the source, execute them only when migration validation is part of the authorized task in a suitable environment, and report what was inspected versus executed.
+
+For the public notes of a full release, finish with one review by a fresh subagent that did not write them. Give it the draft and the release range, and ask it to read as someone about to upgrade: which entry they could not act on, which claim it cannot trace, which change is missing. Confirm each finding in the source, fix the ones that hold, and stop after that round. Skip this review for a single entry or a small patch release.
 
 ## References by need
 
@@ -34,10 +45,10 @@ Read only the reference relevant to the current decision:
 
 ## Completion
 
-Finish the requested artifact and resolve discrepancies discoverable from the available evidence. Each substantive claim must trace to a source, each relevant change in scope must be represented, and migration instructions must identify the required edits without forcing the reader to reconstruct the diff. Keep remaining unknowns separate from publishable copy, each with where you looked.
+Finish the requested artifact and resolve discrepancies discoverable from the available evidence. Each substantive claim must trace to a source, each relevant change in scope must be represented, and migration instructions must identify the required edits without forcing the reader to reconstruct the diff. Keep remaining unknowns separate from publishable copy, each with where you looked, and name the entries that rest on the weakest evidence.
 
-Review migration examples against the source. Execute them only when migration validation is part of the authorized task in a suitable environment; report what was inspected versus executed. If missing evidence prevents completion, deliver the supported portion with the precise blocker rather than inventing details or claiming release readiness.
+When reading the diff reveals other work worth doing (a bug, an outdated page, a missing test), list it at the end of the reply and leave it alone. If missing evidence prevents completion, deliver the supported portion with the precise blocker rather than inventing details or claiming release readiness.
 
 ## Sources
 
-Tuned against [The new rules of context engineering for Claude 5 generation models](https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/) (Anthropic, 2026-07-24), [Getting the most out of Opus 5.5](https://claude.dev/blog/getting-the-most-out-of-opus-5-5/#say-what-done-looks-like-then-let-it-run) (Anthropic, 2026-09-22), and [OpenAI model guidance for GPT-6 Astra](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6-astra).
+Tuned against [The new rules of context engineering for Claude 5 generation models](https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/) (Anthropic, 2026-07-24), [Getting the most out of Opus 5.5](https://claude.dev/blog/getting-the-most-out-of-opus-5-5/#say-what-done-looks-like-then-let-it-run) (Anthropic, 2026-09-22), [Getting the most out of Opus 5.6](https://claude.dev/blog/getting-the-most-out-of-opus-5-6/) (Anthropic, 2026-12-21), and [OpenAI model guidance for GPT-6 Astra](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6-astra).
