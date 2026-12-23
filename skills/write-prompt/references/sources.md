@@ -84,7 +84,7 @@ A prompt reused across many requests cannot be as specific as a one-off prompt. 
 - A cap on testing belongs in `CLAUDE.md` when the user wants it on every task: affected tests once, the full suite once at the end, no benchmarks or reruns unless asked, extra work listed and left alone, and an exception for risky changes and bugs that are hard to reproduce. [S11]
 - Beside other agents, Opus 5.6 may stop when one of them objects, even wrongly. Tell it to judge objections for itself, and put key rules in `CLAUDE.md` instead of relying on another agent to relay them. [S11]
 - For a research system prompt, ask for narrow searches and small tool outputs, widened only when the first look misses: Opus 5.6 otherwise reads more than the question needs. Leave this out for coding agents. [S11]
-- For standing documents (skills, `AGENTS.md`, `CLAUDE.md`), use the `writing-for-agents` skill instead of this one.
+- For a skill, use `write-skill` instead of this one. For `AGENTS.md` and `CLAUDE.md`, use `write-agent-guidance`.
 
 ## Long unattended runs
 
