@@ -1,0 +1,3 @@
+interface:
+  display_name: "Drive Ghidra"
+  short_description: "Reverse engineer binaries in a live Ghidra session"
